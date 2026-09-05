@@ -58,7 +58,7 @@ export class AuthService {
     };
 
     return {
-      accessToken: this.jwtService.sign(payload),
+      accessToken: await this.jwtService.signAsync(payload),
       user: {
         id: user.id,
         email: user.email,
