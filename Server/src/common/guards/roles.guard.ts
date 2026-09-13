@@ -1,15 +1,12 @@
-import { ExecutionContext, ForbiddenException, Injectable } from "@nestjs/common";
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { AuthGuard } from "@nestjs/passport";
 import { Observable } from "rxjs";
 import { ROLES_KEY } from "../decorators/role.decorator";
 import { UserRole } from "src/modules/user/entities/user.entity";
 
 @Injectable()
-export class RolesGuard extends AuthGuard() {
-  constructor(private readonly reflector: Reflector) {
-    super();
-  }
+export class RolesGuard implements CanActivate {
+  constructor(private readonly reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean | Promise<boolean> | Observable<boolean> {
     const requiredRoles = this.reflector.getAllAndOverride<UserRole[]>(ROLES_KEY, [

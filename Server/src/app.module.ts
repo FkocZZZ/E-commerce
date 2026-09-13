@@ -43,7 +43,7 @@ import { RolesGuard } from './common/guards/roles.guard';
     OrdersModule,
     PaymentsModule,
     AuthModule,
-    ReviewModule
+    ReviewModule,
   ],
   controllers: [AppController],
   providers: [

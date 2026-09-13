@@ -11,6 +11,8 @@ import {
   UpdateDateColumn
 } from "typeorm";
 import { ProductImage } from "./product-image.entity";
+import { OrderItem } from "src/modules/order/entities/order-item.entity";
+import Helper from "src/ultils/helpers";
 
 @Entity('product')
 export class Product {
@@ -26,6 +28,9 @@ export class Product {
   
   @OneToMany(() => ProductImage, (image) => image.product, { cascade: true})
   images!: ProductImage[];
+
+  @ManyToOne(() => OrderItem, (item)=> item.product)
+  orderItems!: OrderItem[];
 
   @Column()
   name!: string;
@@ -43,7 +48,12 @@ export class Product {
   @Column({ type: 'float', default: 0.0 })
   rating?: number;
 
-  @Column({ type: 'decimal', precision: 12, scale: 2 })
+  @Column({
+    type: 'decimal',
+    precision: 12,
+    scale: 2,
+    transformer: Helper.NumericTransformer
+  })
   price!: number;
 
   @Column({ type: 'int', default: 0 })

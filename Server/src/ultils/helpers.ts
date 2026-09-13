@@ -12,6 +12,20 @@ export class Helper{
       .replace(/-+/g, '-')
       .replace(/^-+|-+$/g, '');
     }
+
+    static generateCouponCode(length: number = 8): string {
+      const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+      let result = 'CP-';
+      for (let i = 0; i < length; i++) {
+        result += characters.charAt(Math.floor(Math.random() * characters.length));
+      }
+      return result;
+    }
+
+    static readonly NumericTransformer = {
+      to: (data: number): number => data,
+      from: (data: string | null ): number => data ? parseFloat(data) : 0
+    }
 }
 
 export default Helper;

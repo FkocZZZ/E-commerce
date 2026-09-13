@@ -1,6 +1,7 @@
 import { Exclude } from "class-transformer";
 import { randomBytes } from "crypto";
-import { BeforeInsert, Column, CreateDateColumn, Entity, PrimaryColumn, UpdateDateColumn } from "typeorm";
+import { Order } from "src/modules/order/entities/order.entity";
+import { BeforeInsert, Column, CreateDateColumn, Entity, OneToMany, PrimaryColumn, UpdateDateColumn } from "typeorm";
 import { v7 as uuidv7 } from 'uuid';
 
 export enum UserRole {
@@ -12,6 +13,9 @@ export enum UserRole {
 export class User {
   @PrimaryColumn('uuid')
   id!: string;
+
+  @OneToMany(() => Order, (order) => order.user)
+  orders!: Order[];
 
   @Column({ length: 100, unique: true })
   email!: string;

@@ -1,34 +1,45 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Req } from '@nestjs/common';
 import { OrdersService } from './order.service';
 import { CreateOrderDto } from './dto/create-order.dto';
-import { UpdateOrderDto } from './dto/update-order.dto';
+import { Order } from './entities/order.entity';
+import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
 
-@Controller('orders')
+@Controller('order')
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
+  // POST api/v1/order - Create a new order
   @Post()
-  create(@Body() createOrderDto: CreateOrderDto) {
-    return this.ordersService.create(createOrderDto);
+  async create(@Body() createOrderDto: CreateOrderDto, @Req() req: any): Promise<Order> {
+    const userId = req.user.userId;
+    return await this.ordersService.create(userId, createOrderDto);
   }
 
+  // GET api/v1/order - Get a list of all orders
   @Get()
-  findAll() {
-    return this.ordersService.findAll();
+  async findAll(): Promise<Order[]> {
+    return await this.ordersService.getAll();
   }
 
+  // GET api/v1/order/:id - Get order details by ID
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.ordersService.findOne(+id);
+  async getById(@Param('id') id: string): Promise<Order> {
+    return await this.ordersService.getById(id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateOrderDto: UpdateOrderDto) {
-    return this.ordersService.update(+id, updateOrderDto);
+  // PATCH api/v1/order/:id/cancel - Cancel an order by customer
+  @Patch(':id/cancel')
+  async cancel(@Param('id') id: string, @Req() req: any): Promise<Order> {
+    const userId = req.user.userId;
+    return await this.ordersService.cancelOrder(userId, id);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.ordersService.remove(+id);
+  // PATCH api/v1/order/status - Update order status by admin
+  @Patch(':id/status')
+  async updateStatus(
+    @Param('id') id: string,
+    @Body() updateOrderStatusDto: UpdateOrderStatusDto
+  ): Promise<Order> {
+    return await this.ordersService.updateStatus(id, updateOrderStatusDto);
   }
 }
