@@ -4,7 +4,7 @@ import { UpdateCategoryDto } from './dto/update-category.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Category } from './entities/category.entity';
 import { Repository } from 'typeorm';
-import Helper from 'src/ultils/helpers';
+import Helper from 'src/utils/helpers';
 
 @Injectable()
 export class CategoriesService {

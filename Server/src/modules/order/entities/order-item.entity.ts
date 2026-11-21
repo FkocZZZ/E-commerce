@@ -1,7 +1,7 @@
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryColumn, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { Order } from "./order.entity";
 import { Product } from "src/modules/product/entities/product.entity";
-import Helper from "src/ultils/helpers";
+import Helper from "src/utils/helpers";
 
 @Entity('order-item')
 export class OrderItem {

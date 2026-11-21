@@ -16,8 +16,8 @@ export class CreateOrderDto {
   shippingPhone!: string;
 
   @IsOptional()
-  @IsInt()
-  couponId?: number;
+  @IsString()
+  couponCode?: string;
 
   @IsNotEmpty()
   @IsArray()

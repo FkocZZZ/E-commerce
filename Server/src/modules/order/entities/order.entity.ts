@@ -1,9 +1,10 @@
 import { Coupon } from "src/modules/coupon/entities/coupon.entity";
 import { User } from "src/modules/user/entities/user.entity";
-import Helper from "src/ultils/helpers";
+import Helper from "src/utils/helpers";
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryColumn, UpdateDateColumn } from "typeorm";
 import { v7 as uuidv7 } from 'uuid';
 import { OrderItem } from "./order-item.entity";
+import { UserCouponHistory } from "src/modules/coupon/entities/user-coupon-history.entity";
 
 export enum OrderStatus {
   PENDING = 'pending',
@@ -34,6 +35,9 @@ export class Order {
 
   @OneToMany(() => OrderItem, (item)=> item.order, { cascade: true })
   orderItems!: OrderItem[];
+
+  @OneToMany(() => UserCouponHistory, (history) => history.order)
+  couponHistories!: UserCouponHistory[];
 
   @Column()
   shippingAddress!: string;

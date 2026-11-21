@@ -6,10 +6,13 @@ import { Order } from './entities/order.entity';
 import { OrderItem } from './entities/order-item.entity';
 import { Coupon } from '../coupon/entities/coupon.entity';
 import { Product } from '../product/entities/product.entity';
+import { CouponsService } from '../coupon/coupon.service';
+import { CouponsModule } from '../coupon/coupon.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Order, OrderItem, Coupon, Product])
+    TypeOrmModule.forFeature([Order, OrderItem, Coupon, Product]),
+    CouponsModule
   ],
   controllers: [OrdersController],
   providers: [OrdersService],

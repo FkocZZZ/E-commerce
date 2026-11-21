@@ -7,6 +7,7 @@ import { Product } from '../product/entities/product.entity';
 import { DataSource, EntityManager, In, Repository } from 'typeorm';
 import { UpdateOrderStatusDto } from './dto/update-order-status.dto';
 import { CreateOrderItemDto } from './dto/create-order-item.dto';
+import { CouponsService } from '../coupon/coupon.service';
 
 @Injectable()
 export class OrdersService {
@@ -14,6 +15,7 @@ export class OrdersService {
     @InjectRepository(Order)
     private readonly orderRepository: Repository<Order>,
 
+    private readonly couponService: CouponsService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -38,6 +40,12 @@ export class OrdersService {
         throw new NotFoundException(`Product with ID ${item.productId} not exists`);
       }
 
+      if(product.quantity < item.quantity) {
+        throw new BadRequestException(`Product ${product.name} is out of stocks`);
+      }
+      product.quantity -= item.quantity;
+      await manager.save(Product, product);
+
       const itemSubtotal = product.price * item.quantity;
       orderSubtotal += itemSubtotal;
 
@@ -52,27 +60,28 @@ export class OrdersService {
     return { orderSubtotal, orderItems };
   }
 
-  //Validate coupon and calculate discount
-  private async calculateDiscount(manager: EntityManager, couponId: number, orderSubtotal: number): Promise<number> {
-    if (!couponId) return 0;
-
-    const coupon = await manager.findOneBy(Coupon, { id: couponId } );
-    if (!coupon) throw new BadRequestException(`Coupon code not exists or expired`);
-
-    // Ensure the discount amount does not exceed the total order subtotal
-    return Math.min(coupon.discountValue || 0, orderSubtotal);
-  }
-
   //Create order within a database transaction
   async create(userId: string, createOrderDto: CreateOrderDto): Promise<Order> {
     return await this.dataSource.transaction(async (manager) => {
       const { orderSubtotal, orderItems } = await this.processOrderItems(manager, createOrderDto.items);
-      const discountAmount = await this.calculateDiscount(manager, createOrderDto.couponId!, orderSubtotal);
+      let discountAmount = 0;
+      let appliedCouponId: number | null = null;
+
+      if (createOrderDto.couponCode) {
+        const couponResult = await this.couponService.validateAndCalculateDiscount(
+          createOrderDto.couponCode,
+          userId,
+          orderSubtotal,
+        );
+        discountAmount = couponResult.discountAmount;
+        appliedCouponId = couponResult.coupon.id;
+      }
+
       const orderTotal = orderSubtotal - discountAmount;
 
       const newOrder = manager.create(Order, {
         userId,
-        couponId: createOrderDto.couponId || null,
+        couponId: appliedCouponId,
         shippingAddress: createOrderDto.shippingAddress,
         shippingName: createOrderDto.shippingName,
         shippingPhone: createOrderDto.shippingPhone,
@@ -82,7 +91,18 @@ export class OrdersService {
         orderItems: orderItems,
       });
 
-      return await manager.save(Order, newOrder);
+      const savedOrder = await manager.save(Order, newOrder);
+
+      if (appliedCouponId) {
+        await this.couponService.saveUsageHistory(
+          manager,
+          userId,
+          appliedCouponId,
+          savedOrder.id,
+        );
+      }
+
+      return savedOrder;
     });
   }
 

@@ -12,7 +12,7 @@ import {
 } from "typeorm";
 import { ProductImage } from "./product-image.entity";
 import { OrderItem } from "src/modules/order/entities/order-item.entity";
-import Helper from "src/ultils/helpers";
+import Helper from "src/utils/helpers";
 
 @Entity('product')
 export class Product {

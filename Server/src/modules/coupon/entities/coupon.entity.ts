@@ -1,6 +1,7 @@
 import { Order } from "src/modules/order/entities/order.entity";
-import Helper from "src/ultils/helpers";
+import Helper from "src/utils/helpers";
 import { BeforeInsert, Column, CreateDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { UserCouponHistory } from "./user-coupon-history.entity";
 
 export enum DiscountType {
   PERCENTAGE = 'percentage',
@@ -14,6 +15,9 @@ export class Coupon {
 
   @OneToMany(() => Order, (order) => order.coupon)
   orders!: Order[];
+
+  @OneToMany(() => UserCouponHistory, (history) => history.coupon)
+  couponHistories!: UserCouponHistory[];
 
   @Column({ unique: true, length: 50 })
   code!: string;

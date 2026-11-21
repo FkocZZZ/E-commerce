@@ -4,7 +4,7 @@ import { UpdateProductDto } from './dto/update-product.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Product } from './entities/product.entity';
 import { Repository } from 'typeorm';
-import Helper from 'src/ultils/helpers';
+import Helper from 'src/utils/helpers';
 import { createProductImageDto } from './dto/create-product-image.dto';
 import { ProductImage } from './entities/product-image.entity';
 
