@@ -2,6 +2,7 @@ import { Exclude } from "class-transformer";
 import { randomBytes } from "crypto";
 import { UserCouponHistory } from "src/modules/coupon/entities/user-coupon-history.entity";
 import { Order } from "src/modules/order/entities/order.entity";
+import { Review } from "src/modules/review/entities/review.entity";
 import { BeforeInsert, Column, CreateDateColumn, Entity, OneToMany, PrimaryColumn, UpdateDateColumn } from "typeorm";
 import { v7 as uuidv7 } from 'uuid';
 
@@ -20,6 +21,9 @@ export class User {
 
   @OneToMany(() => UserCouponHistory, (history) => history.user)
   couponHistories!: UserCouponHistory[];
+
+  @OneToMany(() => Review, (review) => review.user)
+  reviews!: Review[];
 
   @Column({ length: 100, unique: true })
   email!: string;

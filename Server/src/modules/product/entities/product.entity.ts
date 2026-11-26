@@ -13,6 +13,7 @@ import {
 import { ProductImage } from "./product-image.entity";
 import { OrderItem } from "src/modules/order/entities/order-item.entity";
 import Helper from "src/utils/helpers";
+import { Review } from "src/modules/review/entities/review.entity";
 
 @Entity('product')
 export class Product {
@@ -26,11 +27,14 @@ export class Product {
   @JoinColumn({ name: 'categoryId'})
   category!: Category;
   
+  @ManyToOne(() => OrderItem, (item)=> item.product)
+  orderItems!: OrderItem[];
+  
   @OneToMany(() => ProductImage, (image) => image.product, { cascade: true})
   images!: ProductImage[];
 
-  @ManyToOne(() => OrderItem, (item)=> item.product)
-  orderItems!: OrderItem[];
+  @OneToMany(() => Review, (review) => review.product)
+  reviews!: Review[];
 
   @Column()
   name!: string;

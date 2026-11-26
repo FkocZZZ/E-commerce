@@ -11,7 +11,7 @@ import { OrdersModule } from './modules/order/order.module';
 import { PaymentsModule } from './modules/payment/payment.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ReviewModule } from './modules/review/review.module';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, RouterModule } from '@nestjs/core';
 import { JwtGuard } from './common/guards/jwt.guard';
 import { RolesGuard } from './common/guards/roles.guard';
 
@@ -36,6 +36,12 @@ import { RolesGuard } from './common/guards/roles.guard';
 
       })
     }),
+    RouterModule.register([
+      {
+        path: 'product/:id',
+        module: ReviewModule,
+      }
+    ]),
     UsersModule,
     CategoriesModule,
     ProductsModule,
