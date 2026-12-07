@@ -5,6 +5,7 @@ import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, Pri
 import { v7 as uuidv7 } from 'uuid';
 import { OrderItem } from "./order-item.entity";
 import { UserCouponHistory } from "src/modules/coupon/entities/user-coupon-history.entity";
+import { Payment } from "src/modules/payment/entities/payment.entity";
 
 export enum OrderStatus {
   PENDING = 'pending',
@@ -38,6 +39,9 @@ export class Order {
 
   @OneToMany(() => UserCouponHistory, (history) => history.order)
   couponHistories!: UserCouponHistory[];
+
+  @OneToMany(() => Payment, (payment) => payment.order)
+  payments!: Payment[];
 
   @Column()
   shippingAddress!: string;
